@@ -297,18 +297,28 @@ jobs:
           find "${RUNNER_TEMP}/feed" -iname 'CiToolkit.Smoke.Fixture.0.0.0-smoke.nupkg' | grep -q .
 
   # Save in one job, restore-only in the next. The cache-version is unique to
-  # the run, so the restore can only hit what this run saved, and the exact-key
-  # outputs (`*-cache-hit`) must both be 'true'.
+  # the save job's attempt, so the restore can only hit what that job saved, and
+  # the exact-key outputs (`*-cache-hit`) must both be 'true'. The restore job
+  # reads the version from the save job's output instead of recomputing it:
+  # "Re-run failed jobs" re-runs only the restore job, under a new
+  # run_attempt, while the save job's earlier result (and cache) is kept.
   smoke-cache-save:
     name: Smoke - cache (save)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
+    outputs:
+      cache-version: ${{ steps.version.outputs.cache-version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
           persist-credentials: false
+
+      - name: Pick a run-unique cache version
+        id: version
+        shell: bash
+        run: echo "cache-version=smoke-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
 
       - name: Restore + save
         id: cache
@@ -316,14 +326,14 @@ jobs:
         with:
           build-paths: smoke-build-output
           build-key-files: tests/fixtures/node-app/package.json
-          cache-version: smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          cache-version: ${{ steps.version.outputs.cache-version }}
 
       - name: Verify a cold start, then create what gets saved
         shell: bash
         env:
           NUGET_HIT: ${{ steps.cache.outputs.nuget-cache-hit }}
           BUILD_HIT: ${{ steps.cache.outputs.build-cache-hit }}
-          MARKER: ${{ github.run_id }}-${{ github.run_attempt }}
+          MARKER: ${{ steps.version.outputs.cache-version }}
         run: |
           set -euo pipefail
           test "$NUGET_HIT" != "true"
@@ -351,14 +361,14 @@ jobs:
           restore-only: "true"
           build-paths: smoke-build-output
           build-key-files: tests/fixtures/node-app/package.json
-          cache-version: smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          cache-version: ${{ needs.smoke-cache-save.outputs.cache-version }}
 
       - name: Verify both caches were restored
         shell: bash
         env:
           NUGET_HIT: ${{ steps.cache.outputs.nuget-cache-hit }}
           BUILD_HIT: ${{ steps.cache.outputs.build-cache-hit }}
-          MARKER: ${{ github.run_id }}-${{ github.run_attempt }}
+          MARKER: ${{ needs.smoke-cache-save.outputs.cache-version }}
         run: |
           set -euo pipefail
           test "$NUGET_HIT" = "true"

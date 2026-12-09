@@ -85,6 +85,13 @@ runs:
         PUSH: ${{ inputs.push }}
         HAS_KEY: ${{ inputs.nuget-api-key != '' }}
       run: |
+        # The later steps test `inputs.push == 'true'`, which GitHub compares
+        # case-insensitively; accept only the exact values so this check and
+        # those steps can't disagree.
+        case "$PUSH" in
+          true|false) ;;
+          *) echo "::error::push must be 'true' or 'false' (got '$PUSH')."; exit 1 ;;
+        esac
         if [ "$PUSH" = "true" ] && [ -z "$NUGET_USER" ] && [ "$HAS_KEY" != "true" ]; then
           echo "::error::No NuGet credentials: set nuget-user (Trusted Publishing) or nuget-api-key."
           exit 1
@@ -111,6 +118,11 @@ runs:
       run: |
         version="$INPUT_VERSION"
         [ -z "$version" ] && version="${GITHUB_REF_NAME#v}"
+        # On a pull request GITHUB_REF_NAME is "<number>/merge", not a version.
+        if [[ "$version" == */* ]]; then
+          echo "::error::No usable version: '$version' comes from the ref, not a release tag. Set the version input (e.g. 0.0.0-pr.<number> on pull requests)."
+          exit 1
+        fi
         echo "Packing version: $version"
 
         out="$RUNNER_TEMP/nuget-publish"

@@ -77,7 +77,7 @@ lasts 1 hour) and pushes.
 | `nuget-user` | `''` | nuget.org profile name for Trusted Publishing. Set → OIDC login |
 | `nuget-api-key` | `''` | API key, used when `nuget-user` is empty |
 | `include-symbols` | `false` | Also pack + push `.snupkg` |
-| `push` | `true` | `false` packs only: no login, no push, no credentials needed |
+| `push` | `true` | `false` packs only: no login, no push, no credentials needed. Any value other than `true` or `false` fails the run |
 | `cache` | `true` | Restore/save the NuGet package cache |
 
 Outputs: `version` (the version actually packed) and `packages`
@@ -134,7 +134,8 @@ jobs:
 
 To catch packaging errors before a release, run the same workflow on pull
 requests with `push: false`. It packs and reports the outputs, but pushes
-nothing and needs no secret:
+nothing and needs no secret. Set `version` there: with no release tag to derive
+it from, the run fails rather than pack the ref name (`<number>/merge`):
 
 ```yaml
 on:

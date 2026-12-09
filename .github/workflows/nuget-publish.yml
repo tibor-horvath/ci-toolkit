@@ -151,6 +151,11 @@ jobs:
         run: |
           version="$INPUT_VERSION"
           [ -z "$version" ] && version="${GITHUB_REF_NAME#v}"
+          # On a pull request GITHUB_REF_NAME is "<number>/merge", not a version.
+          if [[ "$version" == */* ]]; then
+            echo "::error::No usable version: '$version' comes from the ref, not a release tag. Set the version input (e.g. 0.0.0-pr.<number> on pull requests)."
+            exit 1
+          fi
           echo "Packing version: $version"
 
           args=(pack)
