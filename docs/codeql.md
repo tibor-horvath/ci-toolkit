@@ -28,7 +28,7 @@ on:
   schedule: [{ cron: '0 6 * * 1' }]   # new query packs surface new alerts
 jobs:
   codeql:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/codeql.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/codeql.yml@v2
     with:
       languages: '["csharp","javascript-typescript"]'
     permissions:

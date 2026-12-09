@@ -13,7 +13,7 @@ name: Bundle Size Report (reusable)
 #   on: { pull_request: { branches: [main] } }
 #   jobs:
 #     size:
-#       uses: tibor-horvath/ci-toolkit/.github/workflows/bundle-size.yml@v1
+#       uses: tibor-horvath/ci-toolkit/.github/workflows/bundle-size.yml@v2
 #       permissions: { contents: read, pull-requests: write }
 
 on:

@@ -44,7 +44,7 @@ on:
     types: [opened, edited, reopened]
 jobs:
   labels:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-title-labels.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-title-labels.yml@v2
     permissions:
       pull-requests: write
 ```
@@ -54,7 +54,7 @@ Labelling only the types that matter for release notes:
 ```yaml
 jobs:
   labels:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-title-labels.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-title-labels.yml@v2
     with:
       types: |
         feat
@@ -72,7 +72,7 @@ Mapping types to GitHub's default labels instead of `type: *`:
 ```yaml
 jobs:
   labels:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-title-labels.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-title-labels.yml@v2
     with:
       type-labels: |
         feat=enhancement
@@ -101,9 +101,9 @@ would break every existing caller. Run both side by side instead:
 ```yaml
 jobs:
   title:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-title-lint.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-title-lint.yml@v2
     permissions: { pull-requests: read }
   labels:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-title-labels.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-title-labels.yml@v2
     permissions: { pull-requests: write }
 ```

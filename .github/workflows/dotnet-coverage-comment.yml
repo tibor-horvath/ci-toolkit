@@ -12,12 +12,12 @@ name: .NET Coverage Comment (reusable)
 # Call it after the build/test job, on pull requests only:
 #   jobs:
 #     dotnet:
-#       uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v1
+#       uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v2
 #       permissions: { checks: write, contents: read }
 #     coverage:
 #       needs: dotnet
 #       if: github.event_name == 'pull_request'
-#       uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-coverage-comment.yml@v1
+#       uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-coverage-comment.yml@v2
 #       permissions: { contents: read, pull-requests: write }
 
 on:

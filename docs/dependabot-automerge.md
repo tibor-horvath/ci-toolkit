@@ -54,7 +54,7 @@ more permissions than its caller grants, so the caller must grant both.
 on: pull_request
 jobs:
   automerge:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/dependabot-automerge.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/dependabot-automerge.yml@v2
     with:
       reviewers: my-org/maintainers
     permissions:
@@ -69,7 +69,7 @@ GitHub Actions:
 ```yaml
 jobs:
   automerge:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/dependabot-automerge.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/dependabot-automerge.yml@v2
     with:
       update-types: patch
       dependency-types: |

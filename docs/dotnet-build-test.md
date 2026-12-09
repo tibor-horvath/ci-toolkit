@@ -64,7 +64,7 @@ counts rather than silently reporting zero failures.
 jobs:
   dotnet:
     name: .NET
-    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v2
     with:
       test-matrix: '["unit","integration"]'
       test-summary: true
@@ -111,7 +111,7 @@ and can be turned off with `cancel-superseded: false`; see
 jobs:
   dotnet:
     name: .NET
-    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v2
     with:
       dotnet-version: "10.0.x"
       test-matrix: '["unit","integration"]'
@@ -127,7 +127,7 @@ jobs:
 jobs:
   dotnet:
     name: .NET
-    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v2
     with:
       dotnet-version: "9.0.x"
       run-tests: false
@@ -142,7 +142,7 @@ jobs:
 jobs:
   dotnet:
     name: .NET
-    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v2
     with:
       dotnet-version: "10.0.x"
       runsettings: "coverlet.runsettings"

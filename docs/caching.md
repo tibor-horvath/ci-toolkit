@@ -31,7 +31,7 @@ steps:
   - uses: actions/checkout@<sha>
   - uses: actions/setup-dotnet@<sha>
     with: { dotnet-version: "10.0.x" }
-  - uses: tibor-horvath/ci-toolkit/.github/actions/cache@v1
+  - uses: tibor-horvath/ci-toolkit/.github/actions/cache@v2
   - run: dotnet restore
 ```
 
@@ -55,7 +55,7 @@ restores the most recent.
 
 ```yaml
 # Node / Next.js
-- uses: tibor-horvath/ci-toolkit/.github/actions/cache@v1
+- uses: tibor-horvath/ci-toolkit/.github/actions/cache@v2
   with:
     nuget: "false"
     build-paths: |

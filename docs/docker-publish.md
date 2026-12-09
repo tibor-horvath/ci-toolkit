@@ -37,7 +37,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: tibor-horvath/ci-toolkit/.github/workflows/docker-publish.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/docker-publish.yml@v2
     with:
       tags: sha-${{ github.sha }},latest
 
@@ -61,7 +61,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: tibor-horvath/ci-toolkit/.github/workflows/docker-publish.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/docker-publish.yml@v2
     with:
       tags: sha-${{ github.sha }}
       push: ${{ github.ref == 'refs/heads/main' }}
@@ -73,7 +73,7 @@ jobs:
   docker:
     permissions:
       contents: read
-    uses: tibor-horvath/ci-toolkit/.github/workflows/docker-publish.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/docker-publish.yml@v2
     with:
       registry: docker.io
       image: myuser/myapp

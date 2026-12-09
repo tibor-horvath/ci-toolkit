@@ -45,7 +45,7 @@ on:
     types: [opened, synchronize, reopened]
 jobs:
   labels:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-path-labels.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-path-labels.yml@v2
     with:
       sync-labels: true
     permissions:
@@ -69,7 +69,7 @@ A single rule inline, without a config file:
 ```yaml
 jobs:
   labels:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-path-labels.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/pr-path-labels.yml@v2
     with:
       configuration: |
         documentation:

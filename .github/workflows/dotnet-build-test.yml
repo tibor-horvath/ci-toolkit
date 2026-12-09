@@ -14,7 +14,7 @@ name: .NET Build & Test (reusable)
 #   jobs:
 #     dotnet:
 #       name: .NET
-#       uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v1
+#       uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v2
 #       with: { dotnet-version: '10.0.x', test-matrix: '["unit","integration"]' }
 #       secrets: inherit
 #       permissions: { checks: write, contents: read }

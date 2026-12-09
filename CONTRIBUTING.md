@@ -1,6 +1,6 @@
 # Contributing
 
-`@v1` is a moving tag, so a mistake merged to `main` reaches every consumer on
+The major tag (`@v2`) moves with every release, so a mistake merged to `main` reaches every consumer on
 the next release. The **Self Check** workflow
 ([`self-check.yml`](.github/workflows/self-check.yml)) is the guard for that;
 every PR must pass it.
@@ -52,7 +52,7 @@ smoke job's `with:` so the new path is exercised.
 
 ## Releasing
 
-Consumers pin the moving major tag `@v1`. Releases are automated with
+Consumers pin the moving major tag (`@v2`). Releases are automated with
 [release-please](https://github.com/googleapis/release-please) (`release.yml`):
 
 1. Push [Conventional Commits](https://www.conventionalcommits.org/) to `main`
@@ -60,11 +60,18 @@ Consumers pin the moving major tag `@v1`. Releases are automated with
 2. release-please maintains a **release PR** that bumps the version and updates
    `CHANGELOG.md`.
 3. Merging that PR tags `vX.Y.Z`, cuts a GitHub release, and the workflow
-   repoints **`v1`** at it — so `@v1` consumers get the change automatically.
+   repoints the major tag (**`v2`**) at it — so `@v2` consumers get the change
+   automatically.
 
 `feat:` bumps the minor, `fix:` the patch; a `!` or `BREAKING CHANGE:` footer
-bumps the major (and you'd then advertise a `@v2` tag). See `CHANGELOG.md` for
-release history.
+bumps the major, and the workflow creates the new major tag (e.g. `v3`).
+`docs-consistency` compares every `tibor-horvath/ci-toolkit/...@vN` reference
+with the version in `.release-please-manifest.json`, so a major release PR fails
+it until those references name the new major. Push that update, plus an
+upgrade note in the README's "Staying up to date" section, to the release PR's
+branch before merging: `release.yml` runs Self Check first and cuts no release
+if it fails. See `CHANGELOG.md` for release
+history.
 
 ## Versions that are bumped by hand
 
@@ -91,7 +98,7 @@ and treats them differently:
   into one PR, since their versions have to be compatible.
 
 Every merge is a `fix(deps):` commit, so release-please cuts a patch release and
-moves `v1`. Consumers get the new action versions without doing anything.
+moves the major tag. Consumers get the new action versions without doing anything.
 
 The automerge needs these repo settings, which live outside the code:
 

@@ -6,7 +6,7 @@
 
 Stack-neutral by name, so pipelines for any language can coexist here.
 
-Pin callers to the moving major tag **`@v1`**, or to a commit SHA kept current by
+Pin callers to the moving major tag **`@v2`**, or to a commit SHA kept current by
 Dependabot. See [Staying up to date](#staying-up-to-date). All third-party actions are SHA-pinned.
 
 ## Workflows
@@ -68,7 +68,7 @@ on:
 jobs:
   dotnet:
     name: .NET
-    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v2
     with:
       dotnet-version: "10.0.x"
       test-matrix: '["unit","integration"]'
@@ -108,20 +108,20 @@ concurrency:
 
 Pick one of two ways to receive new releases.
 
-**Moving tag `@v1`: zero effort, no review.** Every run resolves to the latest
-`v1.x.y`, so fixes land without a PR. A bad release also lands straight away,
-with no gate. The [`workflow-lint`](docs/workflow-lint.md) pin check flags `@v1`,
+**Moving tag `@v2`: zero effort, no review.** Every run resolves to the latest
+`v2.x.y`, so fixes land without a PR. A bad release also lands straight away,
+with no gate. The [`workflow-lint`](docs/workflow-lint.md) pin check flags `@v2`,
 so if you use both, set `require-pinned-actions: false`.
 
 ```yaml
-uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v1
+uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v2
 ```
 
 **SHA pin + Dependabot: reviewed and reversible (recommended).** Pin the call
 to a release commit, keeping the version in a trailing comment:
 
 ```yaml
-uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@<commit-sha> # v1.15.0
+uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@<commit-sha> # v2.1.1
 ```
 
 Then let Dependabot bump it. The `github-actions` ecosystem covers
@@ -146,6 +146,13 @@ Each release then arrives as one PR that you can review, test, and revert. This
 setup also passes the `workflow-lint` pin check. Renovate supports the same
 approach (`helpers:pinGitHubActionDigests`).
 
-**Major versions.** `@v1` never moves to `v2`: switch to `@v2` by hand after
+**Major versions.** A major tag never moves to the next major: `@v1` stays on
+`v1.17.0` and gets no further fixes. Switch to the new major by hand after
 reading the breaking changes in `CHANGELOG.md`. With a SHA pin, Dependabot opens
 the major bump as its own PR.
+
+**Upgrading from `@v1` to `@v2`.** Replace `@v1` with `@v2`; no caller changes
+are needed. 2.0.0 made `nuget-publish.yml` request `id-token: write`, but 2.1.0
+reverted that and moved Trusted Publishing to the
+[`nuget-publish` composite action](docs/nuget-publish.md) instead. If you added
+`id-token: write` for 2.0.0, you can remove it.
