@@ -77,10 +77,12 @@ lasts 1 hour) and pushes.
 | `nuget-user` | `''` | nuget.org profile name for Trusted Publishing. Set → OIDC login |
 | `nuget-api-key` | `''` | API key, used when `nuget-user` is empty |
 | `include-symbols` | `false` | Also pack + push `.snupkg` |
+| `push` | `true` | `false` packs only: no login, no push, no credentials needed |
 | `cache` | `true` | Restore/save the NuGet package cache |
 
 Outputs: `version` (the version actually packed) and `packages`
-(comma-separated `.nupkg` filenames that were packed and pushed).
+(comma-separated `.nupkg` filenames that were packed, and pushed unless `push`
+is `false`).
 
 ## Reusable workflow `nuget-publish.yml` (API key only)
 
@@ -93,19 +95,20 @@ Outputs: `version` (the version actually packed) and `packages`
 | `nuget-source` | nuget.org | Feed to push to |
 | `nuget-user` | `''` | **Unsupported.** Setting it fails the run with a pointer to the composite action (see above) |
 | `include-symbols` | `false` | Also pack + push `.snupkg` |
+| `push` | `true` | `false` packs only: no push, and `nuget-api-key` is not needed |
 | `runs-on` | `ubuntu-latest` | Runner label |
 | `timeout-minutes` | `60` | Job timeout in minutes |
 
 | Secret | Purpose |
 |---|---|
-| `nuget-api-key` | API key for the feed. Required. nuget.org discourages long-lived keys for CI, and they expire |
+| `nuget-api-key` | API key for the feed. Required unless `push` is `false`. nuget.org discourages long-lived keys for CI, and they expire |
 
 The job no longer requests `id-token: write`, so callers don't need to grant it.
 
 | Output | Purpose |
 |---|---|
 | `version` | The version actually packed |
-| `packages` | Comma-separated `.nupkg` filenames that were packed and pushed |
+| `packages` | Comma-separated `.nupkg` filenames that were packed (and pushed, unless `push` is `false`) |
 
 `version` is worth reading back rather than assuming: when the `version` input is
 empty it is derived from the release tag, so the caller does not know it up front.
@@ -127,6 +130,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo "Shipped ${{ needs.publish.outputs.packages }} at ${{ needs.publish.outputs.version }}"
+```
+
+To catch packaging errors before a release, run the same workflow on pull
+requests with `push: false`. It packs and reports the outputs, but pushes
+nothing and needs no secret:
+
+```yaml
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pack:
+    uses: tibor-horvath/ci-toolkit/.github/workflows/nuget-publish.yml@v2
+    with:
+      version: 0.0.0-pr.${{ github.event.pull_request.number }}
+      push: false
 ```
 
 ## Migrating from `nuget-user` on the reusable workflow

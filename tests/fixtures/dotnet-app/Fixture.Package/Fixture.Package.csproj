@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Packable library for the nuget-publish smoke jobs. The test project sets
+       IsPackable=false, so without this `dotnet pack` would produce nothing. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PackageId>CiToolkit.Smoke.Fixture</PackageId>
+    <Authors>ci-toolkit</Authors>
+    <Description>Smoke-test fixture. Only ever pushed to a local folder feed.</Description>
+  </PropertyGroup>
+
+</Project>

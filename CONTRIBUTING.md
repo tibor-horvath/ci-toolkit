@@ -15,7 +15,7 @@ every PR must pass it.
 | `explicit-permissions` | A workflow has no `permissions:` block |
 | `docs-consistency` | A reusable workflow is missing from the README, has no `docs/<name>.md`, or that page omits an input, secret or output |
 | `secret-scan` | gitleaks finds a leaked secret (this runs the toolkit's own reusable workflow) |
-| `smoke-*` | `node-build-test`, `node-audit`, `dotnet-build-test` or `dotnet-vulnerable-packages` fails when run for real against the fixtures |
+| `smoke-*` | A reusable workflow or composite action fails when run for real against the fixtures (see [Smoke-test fixtures](#smoke-test-fixtures)) |
 
 ## Adding or changing a reusable workflow
 
@@ -42,10 +42,33 @@ registry decides the scope), omit `permissions:` and add this comment so
 
 `tests/fixtures/` exists only for the `smoke-*` jobs; nothing there is shipped.
 
-- `node-app` has no dependencies: a `package.json` with stub scripts and a
-  lockfile. It exercises the npm path only, not pnpm or yarn.
+- `node-app` has no dependencies: a `package.json` with stub scripts and an
+  npm lockfile. `node-app-pnpm` and `node-app-yarn` reuse its scripts and differ
+  only in the lockfile and the `packageManager` field. `node-build-test`,
+  `node-audit` and `node-setup` run against all three; `bundle-size` and
+  `lighthouse-ci` against `node-app`.
 - `dotnet-app` has one xunit test. Its namespace contains `.unit.` because the
   workflow filters shards with `FullyQualifiedName~.<shard>.`.
+  `Fixture.Package` is a packable library for the `nuget-publish` jobs. It is
+  not in `Fixture.slnx`, so the build and test smoke jobs don't change.
+- `docker-app` is a `FROM scratch` image, so `docker-publish` builds it without
+  pulling anything.
+
+What each smoke job covers:
+
+| Job | Runs |
+|---|---|
+| `smoke-node-build-test`, `smoke-node-audit`, `smoke-node-setup` | Once per package manager (npm, pnpm, yarn) |
+| `smoke-dotnet-build-test`, `smoke-dotnet-vulnerable-packages` | Against `Fixture.slnx` |
+| `smoke-bundle-size` | Pull requests only: it builds the PR and its base, with no PR comment |
+| `smoke-lighthouse-ci` | One audit, accessibility floor 0.5: checks the wiring, not the score |
+| `smoke-docker-publish` | Build only (`push: false`) |
+| `smoke-nuget-publish` | Pack only (`push: false`) |
+| `smoke-publish-outputs` | Checks the outputs of the two jobs above |
+| `smoke-nuget-publish-action` | Packs and pushes to an empty folder feed in `RUNNER_TEMP` |
+| `smoke-cache-save`, `smoke-cache-restore` | Saves under a run-unique `cache-version`, then requires an exact restore of both caches |
+
+Nothing is ever pushed to a registry or feed outside the runner.
 
 If you add an input that changes runtime behaviour, extend a fixture or the
 smoke job's `with:` so the new path is exercised.

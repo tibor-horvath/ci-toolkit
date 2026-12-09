@@ -1,0 +1,13 @@
+{
+  "name": "ci-toolkit-node-fixture-yarn",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Dependency-free yarn fixture used by the toolkit's self-check. Shares its scripts with ../node-app.",
+  "packageManager": "yarn@4.19.0",
+  "scripts": {
+    "lint": "node ../node-app/scripts/step.js lint",
+    "typecheck": "node ../node-app/scripts/step.js typecheck",
+    "test": "node ../node-app/scripts/step.js test",
+    "build": "node ../node-app/scripts/build.js"
+  }
+}

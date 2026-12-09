@@ -91,32 +91,51 @@ jobs:
   # Runtime smoke tests. actionlint cannot tell whether a script path or an
   # input name actually works — these run the reusable workflows for real
   # against dependency-free fixtures in tests/fixtures.
+  #
+  # The Node jobs run once per package manager: node-app (npm), node-app-pnpm
+  # and node-app-yarn share their scripts and differ only in the lockfile and
+  # the `packageManager` field, so each detection and install branch is used.
   smoke-node-build-test:
-    name: Smoke - node-build-test
+    name: Smoke - node-build-test (${{ matrix.fixture }})
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [node-app, node-app-pnpm, node-app-yarn]
     uses: ./.github/workflows/node-build-test.yml
     with:
-      working-directory: tests/fixtures/node-app
+      working-directory: tests/fixtures/${{ matrix.fixture }}
       test-shards: 2
       test-args: "--run"
     permissions:
       contents: read
 
   smoke-node-audit:
-    name: Smoke - node-audit
+    name: Smoke - node-audit (${{ matrix.fixture }})
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [node-app, node-app-pnpm, node-app-yarn]
     uses: ./.github/workflows/node-audit.yml
     with:
-      working-directory: tests/fixtures/node-app
+      working-directory: tests/fixtures/${{ matrix.fixture }}
     permissions:
       contents: read
 
   # Local path: self-check runs against this checkout, so it exercises the PR's
   # version of the composite action (consumers reference it by tag instead).
   smoke-node-setup:
-    name: Smoke - node-setup
+    name: Smoke - node-setup (${{ matrix.pm }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { pm: npm, fixture: node-app, lockfile: package-lock.json }
+          - { pm: pnpm, fixture: node-app-pnpm, lockfile: pnpm-lock.yaml }
+          - { pm: yarn, fixture: node-app-yarn, lockfile: yarn.lock }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
@@ -126,17 +145,21 @@ jobs:
         id: node
         uses: ./.github/actions/node-setup
         with:
-          working-directory: tests/fixtures/node-app
+          working-directory: tests/fixtures/${{ matrix.fixture }}
 
       - name: Verify detection and install
         shell: bash
         env:
           PM: ${{ steps.node.outputs.package-manager }}
           LOCKFILE: ${{ steps.node.outputs.lockfile }}
+          WANT_PM: ${{ matrix.pm }}
+          WANT_LOCKFILE: ${{ matrix.lockfile }}
+          FIXTURE: ${{ matrix.fixture }}
         run: |
-          test "$PM" = "npm"
-          test "$LOCKFILE" = "package-lock.json"
-          cd tests/fixtures/node-app && npm run lint
+          set -euo pipefail
+          test "$PM" = "$WANT_PM"
+          test "$LOCKFILE" = "$WANT_LOCKFILE"
+          cd "tests/fixtures/${FIXTURE}" && "$PM" run lint
 
   smoke-dotnet-build-test:
     name: Smoke - dotnet-build-test
@@ -155,6 +178,193 @@ jobs:
       project: tests/fixtures/dotnet-app/Fixture.slnx
     permissions:
       contents: read
+
+  # bundle-size only runs on pull requests (its job is skipped on the push run
+  # that release.yml makes), and it builds node-app at the PR's base commit
+  # too, so the fixture has to exist on the base branch. comment: false keeps
+  # the size table in the job summary instead of on every PR. The workflow
+  # still declares `pull-requests: write`, and a called workflow can't hold
+  # more than its caller grants, so this job (and release.yml) grant it.
+  smoke-bundle-size:
+    name: Smoke - bundle-size
+    uses: ./.github/workflows/bundle-size.yml
+    with:
+      working-directory: tests/fixtures/node-app
+      max-gzip-increase-kb: "50"
+      comment: false
+    permissions:
+      contents: read
+      pull-requests: write
+
+  # One audit and a low accessibility floor: this checks that the build,
+  # config generation, LHCI run and report upload are wired up, not the score.
+  smoke-lighthouse-ci:
+    name: Smoke - lighthouse-ci
+    uses: ./.github/workflows/lighthouse-ci.yml
+    with:
+      working-directory: tests/fixtures/node-app
+      number-of-runs: 1
+      min-accessibility: "0.5"
+      artifact-retention-days: 1
+    permissions:
+      contents: read
+
+  # Build only. The fixture is `FROM scratch`, so nothing is pulled either.
+  smoke-docker-publish:
+    name: Smoke - docker-publish
+    uses: ./.github/workflows/docker-publish.yml
+    with:
+      context: tests/fixtures/docker-app
+      dockerfile: tests/fixtures/docker-app/Dockerfile
+      tags: smoke
+      push: false
+    permissions:
+      contents: read
+
+  # Pack only: the reusable workflow can't create a folder feed to push to, and
+  # pushing anywhere real is out of the question. The composite action below
+  # covers the push step.
+  smoke-nuget-publish:
+    name: Smoke - nuget-publish
+    uses: ./.github/workflows/nuget-publish.yml
+    with:
+      project: tests/fixtures/dotnet-app/Fixture.Package/Fixture.Package.csproj
+      version: 0.0.0-smoke
+      push: false
+    permissions:
+      contents: read
+
+  smoke-publish-outputs:
+    name: Smoke - publish outputs
+    needs: [smoke-docker-publish, smoke-nuget-publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Verify docker-publish and nuget-publish outputs
+        shell: bash
+        env:
+          DOCKER_TAGS: ${{ needs.smoke-docker-publish.outputs.tags }}
+          DOCKER_DIGEST: ${{ needs.smoke-docker-publish.outputs.digest }}
+          NUGET_VERSION: ${{ needs.smoke-nuget-publish.outputs.version }}
+          NUGET_PACKAGES: ${{ needs.smoke-nuget-publish.outputs.packages }}
+        run: |
+          set -euo pipefail
+          echo "docker tags=${DOCKER_TAGS} digest=${DOCKER_DIGEST:-<none>}"
+          echo "nuget version=${NUGET_VERSION} packages=${NUGET_PACKAGES}"
+          case "$DOCKER_TAGS" in
+            */*:smoke) ;;
+            *) echo "::error::unexpected docker-publish tags: ${DOCKER_TAGS}"; exit 1 ;;
+          esac
+          test "$NUGET_VERSION" = "0.0.0-smoke"
+          test "$NUGET_PACKAGES" = "CiToolkit.Smoke.Fixture.0.0.0-smoke.nupkg"
+
+  # The composite action packs and pushes inside the caller's job, so here it
+  # can push for real: to an empty folder feed under RUNNER_TEMP. A folder feed
+  # ignores the API key, but the action insists on one.
+  smoke-nuget-publish-action:
+    name: Smoke - nuget-publish action
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      - name: Create folder feed
+        shell: bash
+        run: mkdir -p "${RUNNER_TEMP}/feed"
+
+      - name: Pack and push
+        id: nuget
+        uses: ./.github/actions/nuget-publish
+        with:
+          project: tests/fixtures/dotnet-app/Fixture.Package/Fixture.Package.csproj
+          version: 0.0.0-smoke
+          nuget-source: ${{ runner.temp }}/feed
+          nuget-api-key: folder-feed-ignores-this
+
+      - name: Verify the package reached the feed
+        shell: bash
+        env:
+          PACKAGES: ${{ steps.nuget.outputs.packages }}
+        run: |
+          set -euo pipefail
+          test "$PACKAGES" = "CiToolkit.Smoke.Fixture.0.0.0-smoke.nupkg"
+          find "${RUNNER_TEMP}/feed" -type f
+          find "${RUNNER_TEMP}/feed" -iname 'CiToolkit.Smoke.Fixture.0.0.0-smoke.nupkg' | grep -q .
+
+  # Save in one job, restore-only in the next. The cache-version is unique to
+  # the run, so the restore can only hit what this run saved, and the exact-key
+  # outputs (`*-cache-hit`) must both be 'true'.
+  smoke-cache-save:
+    name: Smoke - cache (save)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      - name: Restore + save
+        id: cache
+        uses: ./.github/actions/cache
+        with:
+          build-paths: smoke-build-output
+          build-key-files: tests/fixtures/node-app/package.json
+          cache-version: smoke-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Verify a cold start, then create what gets saved
+        shell: bash
+        env:
+          NUGET_HIT: ${{ steps.cache.outputs.nuget-cache-hit }}
+          BUILD_HIT: ${{ steps.cache.outputs.build-cache-hit }}
+          MARKER: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          test "$NUGET_HIT" != "true"
+          test "$BUILD_HIT" != "true"
+          mkdir -p ~/.nuget/packages/ci-toolkit-smoke smoke-build-output
+          echo "$MARKER" > ~/.nuget/packages/ci-toolkit-smoke/marker
+          echo "$MARKER" > smoke-build-output/marker
+
+  smoke-cache-restore:
+    name: Smoke - cache (restore-only)
+    needs: smoke-cache-save
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      - name: Restore
+        id: cache
+        uses: ./.github/actions/cache
+        with:
+          restore-only: "true"
+          build-paths: smoke-build-output
+          build-key-files: tests/fixtures/node-app/package.json
+          cache-version: smoke-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Verify both caches were restored
+        shell: bash
+        env:
+          NUGET_HIT: ${{ steps.cache.outputs.nuget-cache-hit }}
+          BUILD_HIT: ${{ steps.cache.outputs.build-cache-hit }}
+          MARKER: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          test "$NUGET_HIT" = "true"
+          test "$BUILD_HIT" = "true"
+          test "$(cat ~/.nuget/packages/ci-toolkit-smoke/marker)" = "$MARKER"
+          test "$(cat smoke-build-output/marker)" = "$MARKER"
 
   # A reusable workflow with no `permissions:` inherits the caller's default
   # token scope, which is often read-write. Require every workflow to declare

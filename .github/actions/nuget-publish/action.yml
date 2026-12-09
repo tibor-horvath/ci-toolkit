@@ -58,6 +58,11 @@ inputs:
   include-symbols:
     description: "Also produce and push .snupkg symbol packages."
     default: "false"
+  push:
+    description: >-
+      Push the packages. "false" = pack only (e.g. on pull requests, to check
+      that packaging works); no credentials are needed then.
+    default: "true"
   cache:
     description: "Restore/save the NuGet package cache."
     default: "true"
@@ -67,7 +72,7 @@ outputs:
     description: "The version actually packed."
     value: ${{ steps.pack.outputs.version }}
   packages:
-    description: "Comma-separated .nupkg filenames that were packed and pushed."
+    description: "Comma-separated .nupkg filenames that were packed (and pushed, unless push is false)."
     value: ${{ steps.pack.outputs.packages }}
 
 runs:
@@ -77,9 +82,10 @@ runs:
       shell: bash
       env:
         NUGET_USER: ${{ inputs.nuget-user }}
+        PUSH: ${{ inputs.push }}
         HAS_KEY: ${{ inputs.nuget-api-key != '' }}
       run: |
-        if [ -z "$NUGET_USER" ] && [ "$HAS_KEY" != "true" ]; then
+        if [ "$PUSH" = "true" ] && [ -z "$NUGET_USER" ] && [ "$HAS_KEY" != "true" ]; then
           echo "::error::No NuGet credentials: set nuget-user (Trusted Publishing) or nuget-api-key."
           exit 1
         fi
@@ -130,12 +136,13 @@ runs:
     # Requested right before the push: the temporary key is valid for 1 hour.
     - name: NuGet login (OIDC → temporary API key)
       id: login
-      if: ${{ inputs.nuget-user != '' }}
+      if: ${{ inputs.nuget-user != '' && inputs.push == 'true' }}
       uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
       with:
         user: ${{ inputs.nuget-user }}
 
     - name: Push
+      if: ${{ inputs.push == 'true' }}
       shell: bash
       env:
         SOURCE: ${{ inputs.nuget-source }}
