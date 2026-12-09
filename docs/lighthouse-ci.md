@@ -37,7 +37,7 @@ still runs and uploads reports but asserts nothing, so it can never fail.
 ```yaml
 jobs:
   lighthouse:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/lighthouse-ci.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/lighthouse-ci.yml@v2
     with:
       min-performance: "0.8"
       min-accessibility: "0.9"

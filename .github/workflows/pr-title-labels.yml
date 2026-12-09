@@ -27,7 +27,7 @@ name: PR Title Labels (reusable)
 #       types: [opened, edited, reopened]
 #   jobs:
 #     labels:
-#       uses: tibor-horvath/ci-toolkit/.github/workflows/pr-title-labels.yml@v1
+#       uses: tibor-horvath/ci-toolkit/.github/workflows/pr-title-labels.yml@v2
 #       permissions: { pull-requests: write }
 
 on:

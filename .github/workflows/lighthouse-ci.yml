@@ -13,7 +13,7 @@ name: Lighthouse CI (reusable)
 # Call it with:
 #   jobs:
 #     lighthouse:
-#       uses: tibor-horvath/ci-toolkit/.github/workflows/lighthouse-ci.yml@v1
+#       uses: tibor-horvath/ci-toolkit/.github/workflows/lighthouse-ci.yml@v2
 #       with: { min-performance: 0.8, min-accessibility: 0.9 }
 #       permissions: { contents: read }
 

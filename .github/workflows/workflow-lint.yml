@@ -13,7 +13,7 @@ name: Workflow Lint (reusable)
 #     pull_request: { paths: ['.github/**'] }
 #   jobs:
 #     lint:
-#       uses: tibor-horvath/ci-toolkit/.github/workflows/workflow-lint.yml@v1
+#       uses: tibor-horvath/ci-toolkit/.github/workflows/workflow-lint.yml@v2
 #       permissions: { contents: read }
 
 on:

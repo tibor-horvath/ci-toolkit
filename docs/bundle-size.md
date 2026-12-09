@@ -42,7 +42,7 @@ on:
 
 jobs:
   size:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/bundle-size.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/bundle-size.yml@v2
     with:
       max-gzip-increase-kb: "25"   # drop this line to report without gating
     permissions:

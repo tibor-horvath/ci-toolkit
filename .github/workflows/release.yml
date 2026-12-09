@@ -2,7 +2,7 @@ name: Release
 
 # release-please opens/maintains a release PR from conventional commits. On
 # merge it tags vX.Y.Z and cuts a GitHub release. release-please does NOT move
-# the major tag, so the second step repoints `v1` at the new release — that's
+# the major tag, so the second step repoints the major tag (`v2`) at the new release â€” that's
 # the tag consumers pin to.
 
 on:
@@ -14,14 +14,14 @@ permissions:
   pull-requests: write
 
 # Queue, never cancel: stopping mid-run could leave a tag without a release or
-# a `v1` tag that was not moved. release-please works from the tip of `main`, so
+# a major tag that was not moved. release-please works from the tip of `main`, so
 # if several merges pile up, only the newest queued run needs to execute.
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  # `@v1` is a moving tag, so never release a commit that fails its own checks.
+  # The major tag moves on every release, so never release a commit that fails its own checks.
   self-check:
     name: Self check
     uses: ./.github/workflows/self-check.yml

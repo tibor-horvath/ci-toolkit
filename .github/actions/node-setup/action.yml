@@ -5,7 +5,7 @@ description: >-
 
 # Composite action — call it right after `actions/checkout`:
 #
-#   - uses: tibor-horvath/ci-toolkit/.github/actions/node-setup@v1
+#   - uses: tibor-horvath/ci-toolkit/.github/actions/node-setup@v2
 #     with:
 #       working-directory: web
 #       npm-token: ${{ secrets.npm-token }}

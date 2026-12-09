@@ -27,7 +27,7 @@ on:
   workflow_dispatch:
 jobs:
   stale:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/stale.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/stale.yml@v2
     with:
       dry-run: true        # inspect the log first, then remove this line
     permissions:

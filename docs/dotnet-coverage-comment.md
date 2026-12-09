@@ -24,7 +24,7 @@ on:
   pull_request:
 jobs:
   dotnet:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v2
     with:
       runsettings: "coverlet.runsettings"
     permissions:
@@ -33,7 +33,7 @@ jobs:
 
   coverage:
     needs: dotnet
-    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-coverage-comment.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-coverage-comment.yml@v2
     permissions:
       contents: read
       pull-requests: write

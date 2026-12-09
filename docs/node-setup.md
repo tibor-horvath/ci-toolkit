@@ -7,7 +7,7 @@ dependency cache, and installs dependencies. Call it right after
 ```yaml
 steps:
   - uses: actions/checkout@v4
-  - uses: tibor-horvath/ci-toolkit/.github/actions/node-setup@v1
+  - uses: tibor-horvath/ci-toolkit/.github/actions/node-setup@v2
     with:
       working-directory: web
   - run: npm test
