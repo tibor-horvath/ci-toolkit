@@ -5,9 +5,21 @@ name: Release
 # the major tag, so the second step repoints the major tag (`v2`) at the new release â€” that's
 # the tag consumers pin to.
 
+# Dependabot PRs are merged by GitHub's auto-merge on behalf of the
+# GITHUB_TOKEN that enabled it (dependabot-pr.yml), and pushes made with
+# GITHUB_TOKEN never trigger workflows. So a Dependabot `fix:` landing on `main`
+# starts no `push` run here, and the release PR would not pick it up until the
+# next human push. The daily schedule catches those commits; release-please is
+# a no-op when nothing new is releasable, and it never cuts a release by itself
+# (that still takes merging the release PR, which is a human push).
 on:
   push:
     branches: [main]
+  schedule:
+    # Daily, 07:00 UTC: after Monday's Dependabot run (06:00 Europe/Budapest)
+    # has had time to pass checks and auto-merge.
+    - cron: "0 7 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write

@@ -11,6 +11,11 @@ name: Dependabot Automerge (reusable)
 # protection rule or ruleset, not this workflow. If the branch requires no
 # checks, `--auto` merges immediately.
 #
+# The merge is made on behalf of GITHUB_TOKEN, and GitHub starts no workflow
+# for pushes made with GITHUB_TOKEN: the merge commit does not trigger the base
+# branch's `on: push` workflows (release-please included). Add a `schedule:` or
+# `workflow_dispatch:` trigger to anything that must also see those commits.
+#
 # Every dependency in the PR is checked, not just the aggregate that
 # dependabot/fetch-metadata reports, so a grouped PR is merged only when all of
 # its members pass the policy.
