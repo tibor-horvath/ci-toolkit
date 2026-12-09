@@ -25,9 +25,12 @@ jobs:
   self-check:
     name: Self check
     uses: ./.github/workflows/self-check.yml
+    # pull-requests: write is only for smoke-bundle-size, whose workflow declares
+    # it; that job is skipped on push, so nothing here writes to a PR.
     permissions:
       checks: write
       contents: read
+      pull-requests: write
 
   release-please:
     needs: self-check

@@ -9,3 +9,6 @@ Thumbs.db
 tests/fixtures/**/dist/
 tests/fixtures/**/bin/
 tests/fixtures/**/obj/
+tests/fixtures/**/node_modules/
+tests/fixtures/**/.pnp.*
+tests/fixtures/**/.yarn/

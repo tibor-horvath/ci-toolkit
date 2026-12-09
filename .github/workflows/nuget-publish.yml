@@ -68,6 +68,12 @@ on:
         description: "Also produce and push .snupkg symbol packages."
         type: boolean
         default: false
+      push:
+        description: >-
+          Push the packages. false = pack only (e.g. on pull requests, to check
+          that packaging works); no credentials are needed then.
+        type: boolean
+        default: true
       runs-on:
         description: "Runner label."
         type: string
@@ -84,7 +90,7 @@ on:
           since the derived case is not knowable to the caller up front.
         value: ${{ jobs.publish.outputs.version }}
       packages:
-        description: "Comma-separated .nupkg filenames that were packed and pushed."
+        description: "Comma-separated .nupkg filenames that were packed (and pushed, unless push is false)."
         value: ${{ jobs.publish.outputs.packages }}
     secrets:
       nuget-api-key:
@@ -110,13 +116,14 @@ jobs:
         shell: bash
         env:
           NUGET_USER: ${{ inputs.nuget-user }}
+          PUSH: ${{ inputs.push }}
           HAS_KEY: ${{ secrets.nuget-api-key != '' }}
         run: |
           if [ -n "$NUGET_USER" ]; then
             echo "::error::nuget-user (Trusted Publishing) cannot work through this reusable workflow: nuget.org requires the OIDC job_workflow_ref to be in your repository. Use the composite action instead: uses: tibor-horvath/ci-toolkit/.github/actions/nuget-publish@v2 (see docs/nuget-publish.md)."
             exit 1
           fi
-          if [ "$HAS_KEY" != "true" ]; then
+          if [ "$PUSH" = "true" ] && [ "$HAS_KEY" != "true" ]; then
             echo "::error::No NuGet credentials: pass the nuget-api-key secret."
             exit 1
           fi
@@ -144,6 +151,11 @@ jobs:
         run: |
           version="$INPUT_VERSION"
           [ -z "$version" ] && version="${GITHUB_REF_NAME#v}"
+          # On a pull request GITHUB_REF_NAME is "<number>/merge", not a version.
+          if [[ "$version" == */* ]]; then
+            echo "::error::No usable version: '$version' comes from the ref, not a release tag. Set the version input (e.g. 0.0.0-pr.<number> on pull requests)."
+            exit 1
+          fi
           echo "Packing version: $version"
 
           args=(pack)
@@ -167,6 +179,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Push
+        if: ${{ inputs.push }}
         shell: bash
         env:
           SOURCE: ${{ inputs.nuget-source }}
