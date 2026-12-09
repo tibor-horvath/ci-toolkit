@@ -3,6 +3,9 @@
 # ci-toolkit
 
 [![Built by Tibor Horváth](https://tiborhorvath.dev/badge/built-by-compact.svg)](https://tiborhorvath.dev)
+[![Release workflow](https://github.com/tibor-horvath/ci-toolkit/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/tibor-horvath/ci-toolkit/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/tibor-horvath/ci-toolkit)](https://github.com/tibor-horvath/ci-toolkit/releases)
+[![License](https://img.shields.io/github/license/tibor-horvath/ci-toolkit)](LICENSE)
 
 Stack-neutral by name, so pipelines for any language can coexist here.
 
