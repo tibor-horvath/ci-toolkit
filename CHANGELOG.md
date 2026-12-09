@@ -5,6 +5,19 @@ All notable changes to this project are documented here. The format is based on
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Consumers pin the
 moving major tag `@v2`.
 
+## [2.2.0](https://github.com/tibor-horvath/ci-toolkit/compare/v2.1.1...v2.2.0) (2026-12-09)
+
+
+### Added
+
+* **nuget-publish:** add push input for pack-only runs; smoke-test every workflow ([#80](https://github.com/tibor-horvath/ci-toolkit/issues/80)) ([6b00e46](https://github.com/tibor-horvath/ci-toolkit/commit/6b00e4688b35205a54a6f6ec0ca919e224a29934))
+
+
+### Fixed
+
+* bump the actions-minor-patch group across 2 directories with 3 updates ([#79](https://github.com/tibor-horvath/ci-toolkit/issues/79)) ([8220974](https://github.com/tibor-horvath/ci-toolkit/commit/8220974fcbbec5ab46120e7e4a986c1ebd77ecdc))
+* bump the actions-minor-patch group across 2 directories with 6 updates ([#76](https://github.com/tibor-horvath/ci-toolkit/issues/76)) ([dd015ad](https://github.com/tibor-horvath/ci-toolkit/commit/dd015ad5068c6732723e34f8a511c1a5665f2a79))
+
 ## [2.1.1](https://github.com/tibor-horvath/ci-toolkit/compare/v2.1.0...v2.1.1) (2026-11-23)
 
 
