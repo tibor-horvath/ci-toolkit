@@ -34,7 +34,7 @@ name: Dependabot Automerge (reusable)
 #   on: pull_request
 #   jobs:
 #     automerge:
-#       uses: tibor-horvath/ci-toolkit/.github/workflows/dependabot-automerge.yml@v1
+#       uses: tibor-horvath/ci-toolkit/.github/workflows/dependabot-automerge.yml@v2
 #       permissions: { contents: write, pull-requests: write }
 
 on:

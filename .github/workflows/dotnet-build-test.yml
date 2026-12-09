@@ -14,7 +14,7 @@ name: .NET Build & Test (reusable)
 #   jobs:
 #     dotnet:
 #       name: .NET
-#       uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v1
+#       uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-build-test.yml@v2
 #       with: { dotnet-version: '10.0.x', test-matrix: '["unit","integration"]' }
 #       secrets: inherit
 #       permissions: { checks: write, contents: read }
@@ -237,7 +237,7 @@ jobs:
 
       - name: Test summary
         if: ${{ always() }}
-        uses: dorny/test-reporter@d1b5dff021aa968b288b02285a8bf47471c5928a # v3.2.0
+        uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
         with:
           name: Test Results${{ matrix.shard != '' && format(' ({0})', matrix.shard) || '' }}
           path: "**/TestResults/*.trx"

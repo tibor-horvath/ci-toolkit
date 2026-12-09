@@ -70,7 +70,7 @@ and a `test` script that exits, such as `vitest run`:
 ```yaml
 jobs:
   node:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/node-build-test.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/node-build-test.yml@v2
     permissions:
       contents: read
 ```
@@ -80,7 +80,7 @@ jobs:
 ```yaml
 jobs:
   node:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/node-build-test.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/node-build-test.yml@v2
     with:
       test-args: --run
       test-shards: 3
@@ -96,7 +96,7 @@ jobs:
 ```yaml
 jobs:
   web:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/node-build-test.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/node-build-test.yml@v2
     with:
       working-directory: apps/web
       node-version-file: .nvmrc

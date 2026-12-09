@@ -19,7 +19,7 @@ name: Actions Consumption Report (reusable)
 #     actions: read
 #   jobs:
 #     report:
-#       uses: tibor-horvath/ci-toolkit/.github/workflows/actions-consumption.yml@v1
+#       uses: tibor-horvath/ci-toolkit/.github/workflows/actions-consumption.yml@v2
 #       with:
 #         run-id: ${{ github.event.workflow_run.id }}
 #       permissions:

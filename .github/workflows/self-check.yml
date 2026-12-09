@@ -2,7 +2,7 @@ name: Self Check
 
 # Lints this repository's own workflows.
 #
-# The toolkit ships several hundred lines of bash embedded in YAML, and `@v1` is
+# The toolkit ships several hundred lines of bash embedded in YAML, and the major tag is
 # a moving tag — so a typo here reaches every consumer on the next merge, and
 # only surfaces in *their* run. This job is the guard for that.
 #

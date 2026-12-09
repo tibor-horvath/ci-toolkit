@@ -40,7 +40,7 @@ example, failing a nightly budget check:
 ```yaml
 jobs:
   report:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/actions-consumption.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/actions-consumption.yml@v2
     with:
       run-id: ${{ github.event.workflow_run.id }}
     permissions:
@@ -71,7 +71,7 @@ permissions:
   actions: read
 jobs:
   report:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/actions-consumption.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/actions-consumption.yml@v2
     with:
       run-id: ${{ github.event.workflow_run.id }}
       included-minutes: 3000

@@ -30,9 +30,9 @@ permissions:
   contents: read
 jobs:
   lint:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/workflow-lint.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/workflow-lint.yml@v2
 ```
 
 The pin check also applies to the `uses:` line that calls this toolkit, so a
-caller referencing `@v1` will be flagged. Pin it by SHA, or set
+caller referencing `@v2` will be flagged. Pin it by SHA, or set
 `require-pinned-actions: false`.

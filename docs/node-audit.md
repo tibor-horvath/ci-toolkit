@@ -32,7 +32,7 @@ on:
 
 jobs:
   audit:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/node-audit.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/node-audit.yml@v2
     permissions:
       contents: read
 ```

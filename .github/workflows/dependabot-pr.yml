@@ -3,7 +3,7 @@ name: Dependabot PR
 # Dogfoods dependabot-automerge.yml on this repository's own Dependabot PRs.
 #
 # Majors are deliberately not merged: `dependabot.yml` already splits them into
-# one PR per action so each gets read, and `@v1` consumers inherit whatever
+# one PR per action so each gets read, and major-tag consumers inherit whatever
 # lands here on the next release. The repo owner is requested as a reviewer
 # on them instead.
 #

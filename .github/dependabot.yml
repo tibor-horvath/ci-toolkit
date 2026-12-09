@@ -9,7 +9,7 @@ version: 2
 #   minor + patch -> one grouped PR per week. Low-risk, high-volume, and not
 #                    worth a review each.
 #   major         -> falls outside the group, so one PR per action. These can
-#                    change action inputs or runtime behavior, and `@v1`
+#                    change action inputs or runtime behavior, and major-tag
 #                    consumers inherit that on the next release — so each one
 #                    is left for review (dependabot-pr.yml requests it)
 #                    rather than auto-merged.
@@ -41,7 +41,7 @@ updates:
 
     commit-message:
       # Dependabot appends the scope, giving `fix(deps): bump ...`. That is a
-      # patch bump in release-please, which moves `v1` — see the note below.
+      # patch bump in release-please, which moves the major tag — see the note below.
       prefix: "fix"
 
     groups:

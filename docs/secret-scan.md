@@ -32,7 +32,7 @@ permissions:
   contents: read
 jobs:
   secrets:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/secret-scan.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/secret-scan.yml@v2
 ```
 
 Make it a required status check in branch protection to actually gate merges.

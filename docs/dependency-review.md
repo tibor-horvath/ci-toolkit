@@ -28,7 +28,7 @@ on:
   pull_request:
 jobs:
   deps:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/dependency-review.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/dependency-review.yml@v2
     with:
       deny-licenses: "GPL-3.0-only, AGPL-3.0-only"
     permissions:

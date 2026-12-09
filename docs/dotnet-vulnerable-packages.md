@@ -28,7 +28,7 @@ on:
   schedule: [{ cron: '0 6 * * 1' }]   # advisories appear without code changes
 jobs:
   vulnerable:
-    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-vulnerable-packages.yml@v1
+    uses: tibor-horvath/ci-toolkit/.github/workflows/dotnet-vulnerable-packages.yml@v2
     permissions:
       contents: read
 ```
