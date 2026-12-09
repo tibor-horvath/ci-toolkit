@@ -81,7 +81,9 @@ Consumers pin the moving major tag (`@v2`). Releases are automated with
 1. Push [Conventional Commits](https://www.conventionalcommits.org/) to `main`
    (`feat:`, `fix:`, `refactor:`, `docs:`, …).
 2. release-please maintains a **release PR** that bumps the version and updates
-   `CHANGELOG.md`.
+   `CHANGELOG.md`. Auto-merged Dependabot PRs are pushed by `GITHUB_TOKEN`,
+   which triggers no workflow, so `release.yml` also runs daily on a schedule
+   to pick those up (or run it by hand from the Actions tab).
 3. Merging that PR tags `vX.Y.Z`, cuts a GitHub release, and the workflow
    repoints the major tag (**`v2`**) at it — so `@v2` consumers get the change
    automatically.
