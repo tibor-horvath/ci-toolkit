@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format is based on
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Consumers pin the
 moving major tag `@v2`.
 
+## [2.2.1](https://github.com/tibor-horvath/ci-toolkit/compare/v2.2.0...v2.2.1) (2026-12-19)
+
+
+### Fixed
+
+* bump the actions-minor-patch group across 2 directories with 4 updates ([#83](https://github.com/tibor-horvath/ci-toolkit/issues/83)) ([dfa8492](https://github.com/tibor-horvath/ci-toolkit/commit/dfa84923cf555c697aa46024255eadb7ac520481))
+
 ## [2.2.0](https://github.com/tibor-horvath/ci-toolkit/compare/v2.1.1...v2.2.0) (2026-12-09)
 
 
